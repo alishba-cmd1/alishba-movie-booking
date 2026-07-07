@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎬 CineBook - Movie Booking</title>
+  <style>
+    /* Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Times New Roman', Times, serif;
+    }
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: #1a1a1a;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #e50914;
+      box-shadow: 0 2px 8px rgba(229, 9, 20, 0.5);
+    }
+    header h1 {
+      font-size: 1.8rem;
+      color: #e50914;
+      font-weight: 600;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 5px;
+      transition: all 0.3s;
+      font-size: 0.95rem;
+    }
+    nav a:hover {
+      background: #e50914;
+    }
+
+    main {
+      flex: 1;
+      padding: 30px 20px 100px;
+    }
+    h2 {
+      text-align: center;
+      color: #e50914;
+      margin: 40px 0 20px;
+      font-size: 1.8rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: url('https://d1nslcd7m2225b.cloudfront.net/Pictures/2000x1125/8/6/2/1420862_adobestock_652508416copy_197465.jpg') center/cover no-repeat;
+      height: 60vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(229, 9, 20, 0.3);
+      padding: 20px;
+    }
+    .hero h2 {
+      color: #fff;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 10px #000;
+    }
+    .hero p {
+      color: #ccc;
+      font-size: 1.1rem;
+      margin: 10px 0 20px;
+      max-width: 600px;
+    }
+
+    /* Movie Grid */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .movie-card {
+      background: #1a1a1a;
+      border: 2px solid #222;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(229, 9, 20, 0.2);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .movie-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(229, 9, 20, 0.5);
+    }
+    .movie-card img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+    .movie-card .info {
+      padding: 12px;
+      text-align: center;
+    }
+
+    /* Theater Grid */
+    .theater-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+      margin: 30px 0;
+    }
+    .theater-card {
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(229, 9, 20, 0.2);
+      border: 1px solid #222;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .theater-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 16px rgba(229, 9, 20, 0.4);
+    }
+    .theater-card h4 {
+      color: #e50914;
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+    .filter-bar {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .filter-bar select {
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: none;
+      background: #1a1a1a;
+      color: #fff;
+      border: 1px solid #333;
+      font-size: 0.95rem;
+    }
+
+    /* Seat Selection */
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+      max-width: 500px;
+      margin: 30px auto;
+    }
+    .seat {
+      width: 40px;
+      height: 40px;
+      border-radius: 5px;
+      background: #333;
+      text-align: center;
+      line-height: 40px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .seat.selected { background: #e50914; }
+    .seat.booked { background: #555; cursor: not-allowed; }
+
+    .summary {
+      text-align: center;
+      margin: 20px auto;
+      max-width: 500px;
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #e50914;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.3s;
+      font-weight: 500;
+    }
+    .btn:hover { background: #b00610; }
+
+    /* Forms */
+    form {
+      max-width: 400px;
+      margin: 20px auto;
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(229, 9, 20, 0.3);
+    }
+    form input,
+    form textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #333;
+      background: #0d0d0d;
+      color: #fff;
+      border-radius: 4px;
+    }
+    .error {
+      color: #e50914;
+      font-size: 0.85em;
+      margin-top: -5px;
+      margin-bottom: 5px;
+    }
+
+    /* Footer */
+    footer {
+      background: #111;
+      color: #ccc;
+      padding: 40px 20px 20px;
+      border-top: 2px solid #e50914;
+      text-align: center;
+    }
+    .footer-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .footer-section h3 {
+      color: #e50914;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+    .footer-section h4 {
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+    .footer-section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .footer-section ul li {
+      margin: 6px 0;
+    }
+    .footer-section ul li a {
+      color: #ccc;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-section ul li a:hover {
+      color: #e50914;
+    }
+    .social-icons a {
+      display: inline-block;
+      margin-right: 10px;
+    }
+    .social-icons img {
+      width: 24px;
+      height: 24px;
+    }
+    .footer-bottom {
+      border-top: 1px solid #222;
+      margin-top: 30px;
+      padding-top: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #999;
+    }
+
+    /* MEDIA QUERIES */
+    @media (max-width: 992px) {
+      .hero h2 { font-size: 2rem; }
+      .hero p { font-size: 1rem; }
+      .seat-grid { grid-template-columns: repeat(8, 1fr); }
+    }
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        text-align: center;
+      }
+      nav { margin-top: 10px; }
+      .hero { height: 50vh; padding: 10px; }
+      .hero h2 { font-size: 1.8rem; }
+      .movies-grid, .theater-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+      .seat-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .hero { height: 40vh; }
+      .hero h2 { font-size: 1.5rem; }
+      .hero p { font-size: 0.9rem; }
+      .movies-grid, .theater-grid { grid-template-columns: 1fr; }
+      .seat-grid { grid-template-columns: repeat(4, 1fr); }
+      .movie-card img { height: 200px; }
+      h2 { font-size: 1.5rem; }
+      .btn { padding: 8px 16px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 CineBook</h1>
+    <nav>
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('movies')">Movies</a>
+      <a href="#" onclick="showPage('theaters')">Theaters</a>
+      <a href="#" onclick="showPage('contact')">Contact</a>
+      <a href="#" onclick="showPage('auth')">Login/Signup</a>
+    </nav>
+  </header>
+
+  <main id="content"></main>
+
+  <!-- <footer>© 2025 CineBook | All Rights Reserved</footer> -->
+
+    <footer>
+    <div class="footer-container">
+      <div class="footer-section">
+        <h3>🎬 CineBook</h3>
+        <p>Your one-stop destination to book tickets for your favorite movies across top cinemas in Pakistan. Experience the magic of cinema with us!</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#" onclick="showPage('home')">Home</a></li>
+          <li><a href="#" onclick="showPage('movies')">Movies</a></li>
+          <li><a href="#" onclick="showPage('theaters')">Theaters</a></li>
+          <li><a href="#" onclick="showPage('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h4>Contact Us</h4>
+        <p>📍 Karachi, Pakistan</p>
+        <p>📧 support@cinebook.pk</p>
+        <p>📞 +92 300 1234567</p>
+      </div>
+      <div class="footer-section">
+        <h4 >Follow Us</h4>
+        <div class="social-icons">
+          <a href="https://www.facebook.com/"><img src="https://cdn-icons-png.flaticon.com/128/174/174848.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/"><img src="https://cdn-icons-png.flaticon.com/128/2111/2111463.png" alt="Instagram"></a>
+          <a href="https://www.tiktok.com/"><img src="https://cdn-icons-png.flaticon.com/128/2504/2504942.png" alt="Tiktok"></a>
+          <a href="https://www.twitter.com/"><img src="https://cdn-icons-png.flaticon.com/128/3256/3256013.png" alt="Twitter"></a>
+          
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 CineBook | All Rights Reserved</p>
+    </div>
+  </footer>
+
+
+  <script>
+    const content = document.getElementById("content");
+
+    const movies = [
+      {id:1,title:"Inception",genre:"Sci-Fi",rating:"9.0",poster:"http://www.nolanfans.com/images/posters/inception/p4xfull.jpg"},
+      {id:2,title:"Avengers: Endgame",genre:"Action",rating:"8.5",poster:"https://m.media-amazon.com/images/I/81ExhpBEbHL._AC_SL1500_.jpg"},
+      {id:3,title:"Joker",genre:"Drama",rating:"8.4",poster:"https://i.pinimg.com/originals/0e/39/d5/0e39d5956e5370dcd7fca84dcb641a58.jpg"},
+      {id:4,title:"Interstellar",genre:"Sci-Fi",rating:"8.6",poster:"https://mir-s3-cdn-cf.behance.net/project_modules/hd/297acd129204217.616629e21fe76.png"},
+      {id:5,title:"The Dark Knight",genre:"Action",rating:"9.0",poster:"https://www.themoviedb.org/t/p/original/eP5NL7ZlGoW9tE9qnCdHpOLH1Ke.jpg"},
+      {id:6,title:"Avatar",genre:"Fantasy",rating:"7.9",poster:"https://cdnb.artstation.com/p/assets/images/images/057/369/695/large/kishan-bambhaniya-movie-poster.jpg?1671433395"},
+      {id:7,title:"Titanic",genre:"Romance",rating:"7.8",poster:"https://i.etsystatic.com/40328639/r/il/65f50c/4560619894/il_570xN.4560619894_7wmc.jpg"},
+      {id:8,title:"Spider-Man",genre:"Action",rating:"8.3",poster:"https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/bca2f21b-63b0-4849-b484-77e127b4e41e/detwa7y-5e23fddf-8881-424f-8425-a5668cb058b9.jpg/v1/fill/w_1920,h_2400,q_75,strp/spider_man_no_way_home_poster_by_gaurav777algo_detwa7y-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiJcL2ZcL2JjYTJmMjFiLTYzYjAtNDg0OS1iNDg0LTc3ZTEyN2I0ZTQxZVwvZGV0d2E3eS01ZTIzZmRkZi04ODgxLTQyNGYtODQyNS1hNTY2OGNiMDU4YjkuanBnIiwiaGVpZ2h0IjoiPD0yNDAwIiwid2lkdGgiOiI8PTE5MjAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uud2F0ZXJtYXJrIl0sIndtayI6eyJwYXRoIjoiXC93bVwvYmNhMmYyMWItNjNiMC00ODQ5LWI0ODQtNzdlMTI3YjRlNDFlXC9nYXVyYXY3NzdhbGdvLTQucG5nIiwib3BhY2l0eSI6OTUsInByb3BvcnRpb25zIjowLjQ1LCJncmF2aXR5IjoiY2VudGVyIn19.okV1c-lYmCK-6Vf4dmBZD_aoTG7x5K7U6fMVI9bs2jw"},
+      {id:9,title:"Doctor Strange",genre:"Action",rating:"7.5",poster:"https://picfiles.alphacoders.com/127/127252.jpg"},
+      {id:10,title:"Black Panther",genre:"Action",rating:"7.3",poster:"https://image.tmdb.org/t/p/original/1uR1sHmGRBRqB3ccXr7RtkwRB7t.jpg"},
+      {id:11,title:"Frozen II",genre:"Animation",rating:"6.9",poster:"https://image.tmdb.org/t/p/original/xRj3UnD2JEzdLES6sPC5SwLwLyl.jpg"},
+      {id:12,title:"Inside Out",genre:"Animation",rating:"8.1",poster:"https://i.ebayimg.com/images/g/wtUAAOSwtqtk4Ytr/s-l1200.jpg"},
+      {id:13,title:"Minions",genre:"Comedy",rating:"6.4",poster:"https://i5.walmartimages.com/seo/Illumination-Minions-Rise-Of-Gru-International-One-Sheet-Wall-Poster-22-375-x-34_e1d5aeaa-d17e-4c41-b41c-d53964516c81.7957a28e9a22487a96c9b3c986578b61.jpeg"},
+      {id:14,title:"Shazam!",genre:"Action",rating:"7.0",poster:"https://alternativemovieposters.com/wp-content/uploads/2019/04/christodoulou_shazam2.jpg"},
+      {id:15,title:"The Batman",genre:"Thriller",rating:"8.2",poster:"https://i0.wp.com/batman-news.com/wp-content/uploads/2022/01/The-Batman-2022-Poster-Duo-HQ-01.jpg?fit=2764%2C4096&quality=80&strip=info&ssl=1"}
+    ];
+      let selectedMovie = null;
+    let selectedSeats = [];
+    const seatPrice = 1000;
+
+    const theaters = [
+      { name: "Cinepax Mall", city: "Karachi", address: "Dolmen Mall Clifton" },
+      { name: "Atrium Cinemas", city: "Karachi", address: "Atrium Mall Saddar"},
+      { name: "CineGold Plex", city: "Lahore", address: "Packages Mall"},
+      { name: "Universal Cinemas", city: "Lahore", address: "Emporium Mall" },
+      { name: "Centaurus Cineplex", city: "Islamabad", address: "Centaurus Mall" },
+      { name: "Arena Cinema", city: "Islamabad", address: "Bahria Town"},
+    ];
+
+    function showPage(page) {
+      if (page === "home") {
+        content.innerHTML = `
+          <section class="hero">
+            <h2>Welcome to CineBook</h2>
+            <p>Book your favorite movies in seconds. Experience cinema like never before!</p>
+            <a href="#" class="btn" onclick="showPage('movies')">Book Now</a>
+          </section>
+          <h2>Featured Movies</h2>
+          <div class="movies-grid">${movieCards()}</div>`;
+      } 
+      else if (page === "movies") {
+        content.innerHTML = `<h2>All Movies</h2><div class="movies-grid">${movieCards()}</div>`;
+      } 
+      else if (page === "theaters") {
+        showTheaters();
+      } 
+      else if (page === "contact") {
+        showContact();
+      } 
+      else if (page === "auth") {
+        showLogin();
+      }
+    }
+
+    function movieCards() {
+      return movies.map(m => `
+        <div class="movie-card">
+          <img src="${m.poster}" alt="${m.title}">
+          <div class="info">
+            <h3>${m.title}</h3>
+            <p>${m.genre} | ⭐ ${m.rating}</p>
+            <a class="btn" href="#" onclick="bookMovie(${m.id})">Book Now</a>
+
+          </div>
+        </div>`).join("");
+    }
+     function bookMovie(id) {
+      selectedMovie = movies.find(m => m.id === id);
+      selectedSeats = [];
+      showSeatSelection();
+    }
+
+    function showSeatSelection() {
+      let seatsHTML = "";
+      for (let i = 1; i <= 50; i++) {
+        seatsHTML += `<div class="seat" onclick="toggleSeat(${i}, this)">${i}</div>`;
+      }
+      content.innerHTML = `
+        <h2>Select Seats for ${selectedMovie.title}</h2>
+        <div class="seat-grid">${seatsHTML}</div>
+        <div style="text-align:center;margin-top:20px;">
+          <a href="#" class="btn" onclick="confirmBooking()">Confirm Booking</a>
+        </div>`;
+    }
+  
+
+    
+    function toggleSeat(num, element) {
+      if (element.classList.contains("selected")) {
+        element.classList.remove("selected");
+        selectedSeats = selectedSeats.filter(s => s !== num);
+      } else {
+        element.classList.add("selected");
+        selectedSeats.push(num);
+      }
+    }
+
+
+
+ function confirmBooking() {
+      if (selectedSeats.length === 0) {
+        alert("Please select at least one seat.");
+        return;
+      }
+      const total = selectedSeats.length * seatPrice;
+      content.innerHTML = `
+        <h2>Booking Summary</h2>
+        <div class="summary">
+          <p><strong>Movie:</strong> ${selectedMovie.title}</p>
+          <p><strong>Seats:</strong> ${selectedSeats.join(", ")}</p>
+          <p><strong>Show Time:</strong> 7:00 PM</p>
+          <p><strong>Price per Seat:</strong> PKR ${seatPrice}</p>
+          <p><strong>Total:</strong> PKR ${total}</p>
+          <a href="#" class="btn" onclick="showPage('home')">Confirm & Return Home</a>
+        </div>`;
+      alert("✅ Booked Successfully!");
+    }
+
+    showPage("home");
+
+    function showTheaters() {
+      content.innerHTML = `
+        <h2>Our Partner Theaters</h2>
+        <div class="filter-bar">
+          <label for="cityFilter">Filter by City:</label>
+          <select id="cityFilter" onchange="filterTheaters()">
+            <option value="All">All</option>
+            <option value="Karachi">Karachi</option>
+            <option value="Lahore">Lahore</option>
+            <option value="Islamabad">Islamabad</option>
+          </select>
+        </div>
+        <div class="theater-grid" id="theaterGrid">${theaterCards(theaters)}</div>`;
+    }
+
+    function filterTheaters() {
+      const city = document.getElementById("cityFilter").value;
+      const filtered = city === "All" ? theaters : theaters.filter(t => t.city === city);
+      document.getElementById("theaterGrid").innerHTML = theaterCards(filtered);
+    }
+
+    function theaterCards(list) {
+      return list.map(t => `
+        <div class="theater-card">
+          <h4>${t.name}</h4>
+          <p><strong>City:</strong> ${t.city}</p>
+          <p><strong>Location:</strong> ${t.address}</p>
+          <a href="#" class="btn" onclick="showPage('movies')">View Movies</a>
+        </div>`).join("");
+    }
+
+
+    function showContact() {
+      content.innerHTML = `
+        <h2>Contact Us</h2>
+        <form id="contactForm" onsubmit="return validateContact()">
+          <label>Name:</label>
+          <input type="text" id="contactName" placeholder="Your Name">
+          <div id="contactNameError" class="error"></div>
+          <label>Email:</label>
+          <input type="email" id="contactEmail" placeholder="Your Email">
+          <div id="contactEmailError" class="error"></div>
+          <label>Message:</label>
+          <textarea id="contactMessage" placeholder="Your Message"></textarea>
+          <div id="contactMessageError" class="error"></div>
+          <button class="btn" type="submit">Send</button>
+        </form>`;
+    }
+
+    function showLogin() {
+      content.innerHTML = `
+        <h2>Login</h2>
+        <form id="loginForm" onsubmit="return validateLogin()">
+          <input type="email" id="loginEmail" placeholder="Email">
+          <div id="loginEmailError" class="error"></div>
+          <input type="password" id="loginPassword" placeholder="Password">
+          <div id="loginPasswordError" class="error"></div>
+          <button class="btn" type="submit">Login</button>
+        </form>
+        <p style="text-align:center;margin-top:10px;">Don't have an account? <a href="#" onclick="showSignup()" style="color:#e50914;">Signup</a></p>`;
+    }
+
+    function showSignup() {
+      content.innerHTML = `
+        <h2>Signup</h2>
+        <form id="signupForm" onsubmit="return validateSignup()">
+          <input type="text" id="signupName" placeholder="Name">
+          <div id="signupNameError" class="error"></div>
+          <input type="email" id="signupEmail" placeholder="Email">
+          <div id="signupEmailError" class="error"></div>
+          <input type="password" id="signupPassword" placeholder="Password">
+          <div id="signupPasswordError" class="error"></div>
+          <button class="btn" type="submit">Signup</button>
+        </form>
+        <p style="text-align:center;margin-top:10px;">Already have an account? <a href="#" onclick="showLogin()" style="color:#e50914;">Login</a></p>`;
+    }
+
+    // Validations
+    function validateContact() {
+      let valid = true;
+      const name = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("contactEmail").value.trim();
+      const message = document.getElementById("contactMessage").value.trim();
+      document.getElementById("contactNameError").textContent = "";
+      document.getElementById("contactEmailError").textContent = "";
+      document.getElementById("contactMessageError").textContent = "";
+      if (name === "") {
+        document.getElementById("contactNameError").textContent = "Name required";
+        valid = false;
+      }
+      if (email === "" || !email.includes("@")) {
+        document.getElementById("contactEmailError").textContent = "Valid email required";
+        valid = false;
+      }
+      if (message === "") {
+        document.getElementById("contactMessageError").textContent = "Message required";
+        valid = false;
+      }
+      if (valid) alert("✅ Message sent successfully!");
+      return false;
+    }
+
+    function validateLogin() {
+      let valid = true;
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      document.getElementById("loginEmailError").textContent = "";
+      document.getElementById("loginPasswordError").textContent = "";
+      if (email === "" || !email.includes("@")) {
+        document.getElementById("loginEmailError").textContent = "Valid email required";
+        valid = false;
+      }
+      if (password.length < 4) {
+        document.getElementById("loginPasswordError").textContent = "Password min 4 chars";
+        valid = false;
+      }
+      if (valid) alert("✅ Login successful!");
+      return false;
+    }
+
+    function validateSignup() {
+      let valid = true;
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value.trim();
+      document.getElementById("signupNameError").textContent = "";
+      document.getElementById("signupEmailError").textContent = "";
+      document.getElementById("signupPasswordError").textContent = "";
+      if (name === "") {
+        document.getElementById("signupNameError").textContent = "Name required";
+        valid = false;
+      }
+      if (email === "" || !email.includes("@")) {
+        document.getElementById("signupEmailError").textContent = "Valid email required";
+        valid = false;
+      }
+      if (password.length < 4) {
+        document.getElementById("signupPasswordError").textContent = "Password min 4 chars";
+        valid = false;
+      }
+      if (valid) alert("✅ Signup successful!");
+      return false;
+    }
+
+
+    
+    showPage("home");
+  </script>
+</body>
+</html>
